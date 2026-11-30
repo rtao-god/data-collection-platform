@@ -1,41 +1,26 @@
-# Python
+# Python tooling
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
 .venv/
 
-/.codex/snapshots/tree/
-/.codex/snapshots/.staging/
-/.codex/snapshots/generated/
-/.codex/snapshots/.catalog.lock
-
-# Local tools and temporary artifacts
+# Local captures and operator-only queues
 .codegraph/
 .serena/
 .tmp/
 tmp/
 *.log
-
-# Research review handoffs: generated bundles handed to a human reviewer, never project source
 /*_handoff_*.zip
 /*_research_review_*.json
-
-# Durable operator-only enrichment queues; transfer explicitly for research handoff
 /campaigns/berlin_recording_services/discovery/studios-incoming.json
 /campaigns/berlin_recording_services/discovery/studios-conflicts.json
 
-# IDE / OS
+# IDE, secrets, and local environments
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Secrets and local environment
 .env
 .env.*
-!.env.example
-deploy/compose/.secrets/
 *.pem
 *.key
