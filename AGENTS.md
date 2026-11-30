@@ -1,100 +1,33 @@
-# Data Collection Platform agent routing
+# Data Collection Platform
 
-# Project scope
+Purpose: local Python scripts for collecting incoming studio facts and photo bytes. This repository does not own canonical records or public catalog output.
 
-This repository owns collection-source policy, campaign snapshots, durable collection work,
-raw evidence, typed observations, candidate resolution, quality/review state, and sealed
-collector exports. It does not own public catalog listings, SEO, billing, booking, publication,
-or future Aggregator Platform database.
+# Navigation
 
-# Required shared rules
-Always read `D:\tools\Agents_Rules\Backend.md`.
+Read `.codex/Providers/external-datasets.md` before changing source acquisition, field mapping, source evidence, manual seeds, or studio category classification.
 
-# Project identity
+## Ownership
 
-- Python 3.13 and one `uv` workspace own backend and pipeline dependencies.
-- Campaign configuration is declarative data, never executable code.
-- Workers must not receive Collection DB credentials; Worker Gateway owns the authenticated runtime boundary for workers and Dagster Pipeline Advancement calls.
-- Database migrations run only through dedicated migration composition root.
-- current implementation must fail explicitly on incomplete or invalid owner state.
-- A collector-owned sealed export is repository boundary; no temporary Aggregator DTO is allowed.
+- Collector commands: `collect.py`, `photos.py`, and `sources/commons.py`.
+- Output is one incoming `batch.json` plus `photos/` beside it. The backend imports this batch into canonical JSON; the frontend only consumes generated static files.
+- Preserve `campaigns/`, `datasets/`, captured source material, incoming records, and protected external backups until data transfer is verified. Do not infer Catalog IDs from registry IDs or merge records by similar names.
 
-# Project-specific paths
+## Constraints
 
-- Campaign authoring: `campaigns/`
-- Python deployables: `apps/`
-- Python owner packages: `packages/`
-- Database schema and migration history: `database/`
-- Generated machine-readable contracts: `contracts/`
-- Architecture and operator documentation: `docs/`
-- Repository checks and generators: `tools/`
-- Temporary local artifacts: `.tmp/` only; never commit them.
+- Authored collection code, executable scripts, and configuration together: at most 500 physical lines. Exclude tests, documentation, source data, generated output, and lockfiles. Count the full surviving implementation once after cleanup.
+- Prefer the Python standard library. Add a source-specific script only when existing structured data cannot be consumed directly and it serves a concrete collection need.
+- Collection is offline batch preparation only. No database, crawler framework, service, auth, worker, proxy, licensing gate, source ranking, or background work.
+- Record reported photo metadata without approving or rejecting by license. Report technical download failures and preserve any available originals.
+- No production deployment, commit, or push.
 
-# Тесты
+## Commands
 
-Тесты лежат рядом с владельцем, в `<package-or-app>/tests/`: один пакет — один каталог тестов. Отдельного `Tests/` нет, бизнес-модуль не является каталогом — модуль покрывает несколько пакетов, поэтому его тестовые каталоги перечислены в описании модуля (`.codex/Features/<module>.md`).
+Run from this repository root:
 
-Запуск: `uv run pytest <path>` гоняет тесты одного владельца. Маркеры `integration` и `object_store_integration` требуют явной инфраструктуры и не входят в `verify`.
+```powershell
+python collect.py --studio <studio-id> --source commons --name "Studio Name" --out <incoming-batch-dir>
+python collect.py --studio <studio-id> --photo-urls <urls.json> --out <incoming-batch-dir>
+uv run pytest tools/tests/test_collect.py tools/tests/test_collect_cli.py
+```
 
-# Бизнес модули
-
-Модуль Campaign configuration
-
-Превращает авторские YAML в проверенную конфигурацию кампании и неизменяемый снапшот с каноническими digest'ами. Runtime читает только снапшот, а не изменяемые файлы; заблокированная готовность остаётся заблокированной.
-
-`.codex/Features/campaign-config.md`
-
-Модуль Work engine
-
-Доводит запрос до управляемого запуска, выполняет семантические работы под арендой и сохраняет неизменяемые артефакты как доказательство. Точно разделяет аренду, попытку и артефакт; worker'ы не получают доступа к базе или объектному хранилищу.
-
-`.codex/Features/work-engine.md`
-
-Модуль Manual import
-
-Превращает авторские seed-файлы оператора в проверенные неизменяемые записи и ставит их как семантическую работу. Atomic mode не планирует ничего при любом issue.
-
-`.codex/Features/manual-import.md`
-
-Модуль OSM acquisition
-
-Получает данные OpenStreetMap по настроенной рыночной области с сохранённым provenance.
-
-`.codex/Features/osm-acquisition.md`
-
-Модуль HTTP acquisition
-
-Получает содержимое официальных сайтов с соблюдением политики и оставляет неизменяемое сырое доказательство. Каждый ответ — либо доказательство, либо типизированный отказ.
-
-`.codex/Features/http-acquisition.md`
-
-Модуль Evidence processing
-
-Извлекает из сырого доказательства типизированные наблюдения с явными состояниями. Отсутствие, запрет и недопустимое значение не подменяются пустым успехом.
-
-`.codex/Features/evidence-processing.md`
-
-Модуль Entity resolution
-
-Детерминированно сопоставляет кандидатов, строит обратимые кластеры и выносит fail-closed вердикт качества. Сомнение трактуется как ревью, не как совпадение.
-
-`.codex/Features/entity-resolution.md`
-
-Модуль Candidate review
-
-Принимает и сохраняет редакционные решения, ручные исправления и подавления. Решения append-only: повторное решение создаёт новую ревизию, а не изменяет прежнюю.
-
-`.codex/Features/candidate-review.md`
-
-Модуль Pipeline advancement
-
-Превращает проверенный выход работы в одно явное следующее действие и связывает field observations с неизменяемой кандидатской ревизией и входом resolution, сохраняя точный provenance. Неизвестное состояние блокирует с контекстом владельца; география без проверенной provenance остаётся `unknown`.
-
-`.codex/Features/pipeline-advancement.md`
-
-# Commands
-`pwsh -NoProfile -File D:\tools\utils\business-module-scanner\maintenance\Invoke-ProjectCommand.ps1 D:\Aggregator\data-collection-platform pwsh -NoProfile -File tools/check.ps1 verify` is single source-verification entrypoint. It runs generated-contract drift checks, formatting, lint, strict typing, architecture boundaries, non-integration tests, and first campaign snapshot validation in order, and stops at first failure.
-
-`.codex/Commands/COMMON_COMMANDS.md` holds the scoped `tools/check.ps1` steps, the scoped test run, campaign authoring commands, and the exact environment integration tests and Worker Gateway need.
-
-Bootstrap: `uv sync --frozen --all-packages --dev`, then `python tools/git_hooks/configure.py`.
+Do not run removed collection services or worker infrastructure.
