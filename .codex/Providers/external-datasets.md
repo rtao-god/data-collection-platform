@@ -1,20 +1,59 @@
 # External datasets and source evidence
 
-## Evidence scope
+## Source inventory
 
-Evidence files: `campaigns/berlin_recording_services/discovery/studios-incoming.json` and `campaigns/berlin_recording_services/discovery/studios.json`. Incoming observations are unapproved evidence, not canonical/public facts. Counts describe saved field observations, not unique studios.
+This table inventories external origins, not repository files. `studios-incoming.json`, `studios.json`, `source-candidates.json`, `manual_seeds.csv`, reports, and catalog JSON are local artifacts that store observations or derived records; they are not external sources. Counts below describe captured records/field observations, not confirmed studios. Provider capabilities beyond fields documented here are unknown unless linked provider documentation proves them.
 
-| Source | Saved observations | Current evidence |
-| --- | ---: | --- |
-| Overture Places | 4,235 | 4,147 `canonical_name`, 88 `contacts` |
-| MusicBrainz | 542 | Names, aliases, address components, coordinates |
-| Wikidata | 2 | `contacts` |
-| Official Berlin address register | 1 | `address.coordinate` |
-| Wikimedia Commons | 5 | Photo metadata candidates; no image bytes downloaded |
-| OpenStreetMap / Overpass | 0 | One attempt failed with HTTP 502 |
-| Foursquare Open Source Places | 0 | No data files accessed; gated access not bypassed |
+| External source | What it can provide / fields evidenced | Saved volume and field coverage | Actual use and limits | Prices / ratings |
+| --- | --- | --- | --- | --- |
+| Overture Places | Place names, geometry, text addresses, taxonomy, websites, emails, phones, confidence, and source lineage in the captured Places schema. | Local extract: 266,539 bounding-box features. Candidate query: 3,859 matching rows, 240 outside the Berlin boundary, 3,619 retained Overture records in 3,163 address groups; 13 retained records lack text address. Separate historical file: 4,235 observations (4,147 `canonical_name`, 88 `contacts`). | Used in saved candidate capture and normalized candidate release. Coverage is restricted to listed taxonomy values and this extract; not full Overture, not Berlin-only input, and not verified studios. | No price or rating field observed in this extract. |
+| Wikidata | Full entity labels, aliases, descriptions, sitelinks and claims; selected claims include address `P6375`, coordinates `P625`, images `P18`, websites `P856`, and class `P31`. | 316 captured entities: 316 descriptions, 213 address claims, 104 coordinates, 21 image references, 4 websites; 103 entities have no address. Separate historical file: 2 `contacts` observations. | Full entity records embedded in the Overture candidate envelope and used in candidate normalization. Query covered five classes under Berlin administrative ancestry only; 103 addressless entities remain separate. | No price/rating extraction was performed. Full claims remain raw; this does not prove Wikidata has no such claims. |
+| MusicBrainz Places | Stable place ID, name, generic type, area, aliases, address components and coordinates where present. | Query reported 530 results; pages 0–300 were obtained, offset 400 failed with HTTP 503 and offset 500 was capped. Historical file: 542 field observations (283 names, 24 aliases, 51 streets, 51 street numbers, 45 postcodes, 44 cities, 44 coordinates). Current normalized release retains 33 MusicBrainz records; separate optional raw capture is unavailable at this audit. | Used partially from saved candidate data and historical observations. Captured result is incomplete; generic type `Studio` does not distinguish recording from photo studios. | No price/rating fields observed in saved observations. |
+| Direct studio-controlled websites | When published: identity, venue/address, services, descriptions, equipment, prices, hours, booking/contact details and links to official social profiles. Published content varies by site. | Local dossier `studios.json`: 99 studio records and 944 field-evidence entries; 195 service/category claims. It includes captured page excerpts, not complete website archives. | Used for selected prior research and curated facts; not an input to the offline normalized candidate release. Coverage is partial and historical, not a current citywide crawl. | Price text is present in some saved excerpts; it has not been systematically extracted into rates. See saved-excerpt audit below. No reliable rating coverage count established. |
+| Public official social profiles | When published: services, schedules, prices, room/equipment details, announcements and booking/contact links. | No complete profile inventory or platform-level coverage count exists; only profiles found during selected candidate research are saved in dossiers/reports. | Used selectively as direct evidence; not a systematic crawl. A name match alone does not establish an official profile. | No citywide price/rating coverage count established. |
+| Official Berlin address register | Official address components, record metadata and address-point coordinates. | One historical `address.coordinate` observation; separate targeted address lookups are recorded in direct-site dossiers. | Used for address/coordinate verification only; not a studio classifier. | No prices or studio ratings. |
+| Wikimedia Commons | Public image/file metadata: title, description, URL, MIME type, dimensions, credit and license metadata. | Five photo-metadata candidates for Hansa Studios. | Used only as photo references; no image bytes downloaded and no candidate imported as a studio photo. | No prices or ratings. |
+| OpenStreetMap / Overpass | OSM elements and their tags for the configured recording-studio query. | Zero returned records; requests failed with HTTP 502, HTTP 406 or timeout. | Configured query was attempted but produced no usable source data; Berlin coverage and photo-studio coverage are unverified. | Unknown; no data received. |
+| Foursquare Open Source Places | Provider dataset fields are not established by project evidence. | Zero records and zero data files accessed. | Not used: gated repository/portal access was unavailable; no access control was bypassed. | Unknown; no data received. |
 
-These counts total 4,785 historical field observations. They exclude the separate raw Overture and Wikidata candidate captures described below. Overture's local extract contains 266,539 bounding-box features; it is neither the whole Overture dataset nor Berlin-only coverage.
+The first three rows are the external place/entity datasets used to form address candidates. Direct studio websites and social profiles are additional public evidence sources, not those datasets. The remaining rows are targeted public sources or failed/unavailable attempts. No source in this inventory is a dedicated studio-price feed.
+
+### Saved website price excerpts
+
+The `studios.json` dossier stores source excerpts, not typed price records. A broad text-pattern scan returned 28 candidate matches; this is a search-hit count, **not 28 confirmed prices**. A stricter currency-pattern scan surfaced seven evidence excerpts across five dossier records; each remains a lead requiring context and current verification. Examples captured from official pages:
+
+| Dossier record | Saved excerpt | Source URL | Limitation |
+| --- | --- | --- | --- |
+| Fokuston Studio Berlin | `Podcast-Studio Berlin mieten ab 160 €/Std.` | `https://www.fokuston.de/studio/` | Starting hourly price in the captured excerpt; current availability not checked. |
+| Hörbuch-Tonstudio Berlin | `Unser Preis: 10,00 € pro ½ aufgenommene Stunde` | `https://hoerbuch-tonstudio.de/` | Captured wording; current terms not checked. |
+| Comart Studio | `2 Std Recording + Mixing + Mastering, Beat gratis · nur 169 €` | `https://comartstudio.de/` | Package wording in excerpt; current terms not checked. |
+| Redbox Studios Berlin | Excerpt begins `ab 300 € ...` | `https://www.redboxstudios.de/` | Saved excerpt is truncated; unit and full conditions are unknown. |
+| Prinz Studios Berlin Mitte | `2 Studios 32,49€` | `https://prinzstudios.com/standort/berlin-mitte` | Price context/unit is unclear from the saved excerpt. |
+
+Capture timestamps are in the source evidence, mostly 2026-11-19 to 2026-11-24. These excerpts prove only that the saved page text contained those strings at capture time, not that prices remain current or were transferred to the catalog. The current local catalog's structured rate fields are a separate downstream outcome, not provider coverage.
+
+**Direct-site dossier field coverage:** counts below are unique dossier records / evidence entries. These describe fields that were actually saved, not every field the websites may publish.
+
+| Saved evidence field | Records | Evidence entries |
+| --- | ---: | ---: |
+| `address.district_key` | 99 | 222 |
+| `address.postal_code` | 99 | 125 |
+| `address.street` | 99 | 125 |
+| `address.street_number` | 7 | 7 |
+| `contacts.email` | 35 | 35 |
+| `contacts.phone` | 40 | 41 |
+| `descriptions.de-DE` | 30 | 35 |
+| `descriptions.en-GB` | 30 | 35 |
+| `descriptions.ru-RU` | 30 | 34 |
+| `service_claims` | 99 | 143 |
+| `source.page` | 13 | 17 |
+| `source.robots` | 91 | 125 |
+
+No typed `price`, public studio-rating, or `opening_hours` evidence path was found in this dossier. Its `reviews` array records internal editorial/source decisions, not customer ratings. Price amounts occur only in some page excerpts; do not count excerpt matches as structured or current rates.
+
+### Historical observation file
+
+`studios-incoming.json` is an internal evidence container, not a provider. Its 4,785 saved field observations are: Overture Places 4,235, MusicBrainz 542, Wikidata 2, official Berlin address register 1, Wikimedia Commons 5, OpenStreetMap/Overpass 0, and Foursquare Open Source Places 0. These totals exclude the separate raw candidate captures below. Overture's local extract contains 266,539 bounding-box features; it is neither the whole Overture dataset nor Berlin-only coverage.
 
 ## Overture Places
 
