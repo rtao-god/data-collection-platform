@@ -1,6 +1,6 @@
 # Incoming studio research
 
-Local collection prepares incoming studio facts and original photo bytes. The backend owns canonical records and generated public files; the frontend consumes those generated files.
+Local collection gathers and processes incoming studio facts and original photo bytes. DCPF may keep temporary source-data copies, but it does not own the canonical or public catalog. The backend imports curated batches, owns canonical records and the current published API release; the frontend consumes that API and contains no catalog files.
 
 ## Supported collection
 
